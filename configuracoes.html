@@ -1,0 +1,436 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Configurações — Cirurgias Eletivas</title>
+  <script>
+    if (sessionStorage.getItem("auth_ok") === "1") {
+      document.documentElement.classList.add("auth-booting");
+    }
+  </script>
+  <style>
+    html.auth-booting #auth-screen { display: none !important; }
+    html.auth-booting #main-app { display: flex !important; }
+  </style>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" />
+  <style>
+    :root {
+      --bg-canvas: #f3f6f8;
+      --bg-surface: #ffffff;
+      --bg-subtle: #f8fafc;
+      --border: rgba(15, 23, 42, 0.08);
+      --border-strong: rgba(15, 23, 42, 0.14);
+      --ink: #0f172a;
+      --ink-2: #334155;
+      --muted: #64748b;
+      --primary: #0f766e;
+      --primary-hover: #0d9488;
+      --primary-ring: rgba(15, 118, 110, 0.16);
+      --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.04);
+      --shadow-md: 0 8px 24px -12px rgba(15, 23, 42, 0.10), 0 2px 6px rgba(15, 23, 42, 0.03);
+      --shadow-lg: 0 20px 44px -20px rgba(15, 23, 42, 0.2);
+      --radius: 16px;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: "Plus Jakarta Sans", system-ui, -apple-system, sans-serif; }
+    body {
+      background:
+        radial-gradient(900px 400px at 8% -5%, rgba(15, 118, 110, 0.07), transparent 60%),
+        radial-gradient(700px 360px at 95% 0%, rgba(2, 132, 199, 0.05), transparent 55%),
+        var(--bg-canvas);
+      color: var(--ink);
+      min-height: 100vh;
+      display: flex;
+      font-size: 13.5px;
+      line-height: 1.45;
+      -webkit-font-smoothing: antialiased;
+    }
+    .hidden { display: none !important; }
+    .tabular { font-variant-numeric: tabular-nums; }
+
+    /* Auth */
+    #auth-screen {
+      display: flex; align-items: center; justify-content: center; width: 100%; min-height: 100vh; padding: 24px;
+      background:
+        radial-gradient(700px 500px at 20% 15%, rgba(13, 148, 136, 0.16), transparent 60%),
+        radial-gradient(600px 480px at 85% 85%, rgba(2, 132, 199, 0.12), transparent 60%),
+        #f1f5f9;
+    }
+    .auth-card {
+      background: rgba(255, 255, 255, 0.94); backdrop-filter: blur(12px);
+      border: 1px solid rgba(255, 255, 255, 0.9); box-shadow: var(--shadow-lg);
+      border-radius: 22px; padding: 40px 34px; width: 100%; max-width: 420px; text-align: center;
+    }
+    .auth-logo {
+      width: 54px; height: 54px; border-radius: 16px; margin: 0 auto 16px;
+      display: grid; place-items: center; font-size: 1.5rem; color: #fff;
+      background: linear-gradient(135deg, #0f766e, #0d9488);
+      box-shadow: 0 10px 22px -8px rgba(15, 118, 110, 0.55);
+    }
+    .auth-card h2 { font-size: 1.4rem; font-weight: 800; letter-spacing: -0.02em; margin-bottom: 4px; }
+    .auth-card > p { font-size: 0.85rem; color: var(--muted); margin-bottom: 24px; }
+
+    /* Sidebar (integrado com menu.js) */
+    #main-app { display: flex; width: 100%; }
+    .sidebar {
+      width: 256px; background: var(--bg-surface); border-right: 1px solid var(--border);
+      display: flex; flex-direction: column; padding: 24px 16px; flex-shrink: 0;
+      position: sticky; top: 0; height: 100vh;
+    }
+    .sidebar-brand {
+      display: flex; align-items: center; gap: 10px; font-weight: 800; font-size: 1.02rem;
+      letter-spacing: -0.02em; color: var(--primary); margin-bottom: 28px; padding: 4px 10px;
+    }
+    .nav-menu { list-style: none; display: flex; flex-direction: column; gap: 4px; flex-grow: 1; }
+    .nav-item {
+      display: flex; align-items: center; gap: 11px; padding: 10px 12px; border-radius: 11px;
+      color: #475569; text-decoration: none; font-size: 0.87rem; font-weight: 600;
+      transition: all 0.16s ease;
+    }
+    .nav-item:hover { background: #f1f5f9; color: var(--ink); }
+    .nav-item.active {
+      background: linear-gradient(135deg, #ecfdf5, #f0fdfa);
+      color: var(--primary); box-shadow: inset 0 0 0 1px rgba(15, 118, 110, 0.16);
+    }
+    .user-footer { border-top: 1px solid var(--border); padding-top: 14px; margin-top: auto; }
+    .user-info { display: flex; flex-direction: column; gap: 2px; font-size: 0.72rem; color: var(--muted); margin-bottom: 10px; word-break: break-all; padding: 0 4px; }
+    .user-info strong { font-size: 0.8rem; color: var(--ink); }
+
+    /* Área principal */
+    .content-area { flex-grow: 1; padding: 32px 36px 48px; max-width: 900px; margin: 0 auto; width: 100%; }
+    .page-header { margin-bottom: 22px; }
+    .eyebrow {
+      display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px; border-radius: 999px;
+      background: #e6f6f3; color: var(--primary); font-size: 0.72rem; font-weight: 700; margin-bottom: 8px;
+      letter-spacing: 0.02em;
+    }
+    .page-header h1 { font-size: 1.65rem; font-weight: 800; letter-spacing: -0.03em; line-height: 1.15; }
+    .page-header p { font-size: 0.88rem; color: var(--muted); margin-top: 5px; max-width: 620px; }
+
+    /* Cards */
+    .card {
+      background: var(--bg-surface); border: 1px solid var(--border); border-radius: var(--radius);
+      padding: 24px; margin-bottom: 16px; box-shadow: var(--shadow-md);
+    }
+    .section-head {
+      display: flex; align-items: center; justify-content: space-between; gap: 12px;
+      margin-bottom: 16px; flex-wrap: wrap;
+    }
+    .section-title { display: flex; align-items: center; gap: 11px; }
+    .section-icon {
+      width: 36px; height: 36px; border-radius: 11px; display: grid; place-items: center;
+      background: #ecfdf5; color: var(--primary); font-size: 1.05rem; flex-shrink: 0;
+    }
+    .section-title h3 { font-size: 0.98rem; font-weight: 700; letter-spacing: -0.01em; }
+    .section-title span { display: block; font-size: 0.76rem; color: var(--muted); font-weight: 500; }
+
+    .status-badge {
+      display: inline-flex; align-items: center; gap: 6px; padding: 4px 11px; border-radius: 999px;
+      font-size: 0.72rem; font-weight: 700; border: 1px solid transparent; white-space: nowrap;
+    }
+    .status-badge.ok { background: #dcfce7; color: #166534; border-color: #bbf7d0; }
+    .status-badge.pending { background: #fef3c7; color: #92400e; border-color: #fde68a; }
+
+    /* Callout informativo */
+    .info-box {
+      display: flex; align-items: flex-start; gap: 10px; padding: 12px 14px; border-radius: 12px;
+      background: var(--bg-subtle); border: 1px solid var(--border); color: var(--ink-2);
+      font-size: 0.81rem; margin-bottom: 18px;
+    }
+    .info-box i { color: var(--primary); font-size: 0.98rem; margin-top: 1px; flex-shrink: 0; }
+    .info-box code {
+      background: #e2e8f0; color: var(--ink); padding: 1px 6px; border-radius: 6px;
+      font-size: 0.76rem; font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    }
+
+    /* Inputs */
+    label.field-lbl { display: block; font-size: 0.76rem; font-weight: 700; color: var(--ink-2); margin-bottom: 6px; }
+    .form-control {
+      width: 100%; padding: 10.5px 13px; border-radius: 10px; border: 1px solid var(--border-strong);
+      background: #fff; color: var(--ink); font-size: 0.88rem; transition: all 0.15s ease;
+    }
+    .form-control:hover { border-color: rgba(15, 23, 42, 0.25); }
+    .form-control:focus { outline: none; border-color: var(--primary); box-shadow: 0 0 0 3px var(--primary-ring); }
+
+    .input-action-wrap { position: relative; }
+    .input-action-wrap .form-control { padding-right: 46px; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; letter-spacing: 0.02em; }
+    .btn-eye {
+      position: absolute; right: 6px; top: 50%; transform: translateY(-50%);
+      width: 34px; height: 34px; border-radius: 8px; border: none; background: transparent;
+      color: var(--muted); cursor: pointer; display: grid; place-items: center; font-size: 1rem;
+      transition: all 0.14s ease;
+    }
+    .btn-eye:hover { background: #f1f5f9; color: var(--ink); }
+
+    /* Botões */
+    .actions-row { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 14px; }
+    .btn-primary {
+      padding: 11px 18px; border: none; border-radius: 11px; color: #fff;
+      background: linear-gradient(135deg, #0f766e, #0d9488);
+      font-weight: 700; font-size: 0.87rem; cursor: pointer;
+      display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+      box-shadow: 0 6px 16px -8px rgba(15, 118, 110, 0.6);
+      transition: transform 0.12s ease, box-shadow 0.16s ease, opacity 0.15s ease;
+    }
+    .btn-primary:hover:not(:disabled) { transform: translateY(-1px); box-shadow: 0 10px 22px -10px rgba(15, 118, 110, 0.68); }
+    .btn-full { width: 100%; }
+    .btn-secondary {
+      padding: 10px 15px; border-radius: 11px; border: 1px solid var(--border-strong);
+      background: #fff; color: var(--ink-2); font-weight: 600; font-size: 0.84rem;
+      cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 7px;
+      transition: all 0.15s ease;
+    }
+    .btn-secondary:hover { background: #f8fafc; border-color: rgba(15, 23, 42, 0.22); }
+    .btn-danger {
+      padding: 10px 15px; border-radius: 11px; border: 1px solid #fecaca;
+      background: #fef2f2; color: #b91c1c; font-weight: 700; font-size: 0.84rem;
+      cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 7px;
+      transition: all 0.15s ease;
+    }
+    .btn-danger:hover { background: #fee2e2; }
+
+    /* Grid de conta */
+    .account-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; }
+    .meta-tile {
+      padding: 12px 14px; border-radius: 12px; background: var(--bg-subtle); border: 1px solid var(--border);
+      min-width: 0;
+    }
+    .meta-label { font-size: 0.69rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; color: var(--muted); margin-bottom: 3px; }
+    .meta-value { font-size: 0.84rem; font-weight: 600; color: var(--ink); word-break: break-all; }
+
+    .status-text { font-size: 0.82rem; font-weight: 600; margin-top: 10px; min-height: 18px; }
+    .status-text.ok { color: #15803d; }
+    .status-text.err { color: #dc2626; }
+    .status-text.info { color: var(--primary); }
+
+    @media (max-width: 920px) {
+      body { flex-direction: column; }
+      .sidebar { width: 100%; height: auto; position: static; border-right: none; border-bottom: 1px solid var(--border); }
+      .content-area { padding: 20px 16px 36px; }
+    }
+    @media (max-width: 640px) {
+      .account-grid { grid-template-columns: 1fr; }
+      .actions-row .btn-primary, .actions-row .btn-danger { width: 100%; }
+    }
+  </style>
+</head>
+<body>
+  <div id="auth-screen">
+    <div class="auth-card">
+      <div class="auth-logo"><i class="bi bi-gear-fill"></i></div>
+      <h2>Configurações</h2>
+      <p>Entre para gerenciar a chave local do Gemini</p>
+      <div style="text-align:left;margin-bottom:12px;">
+        <label class="field-lbl" for="email">E-mail</label>
+        <input id="email" type="email" class="form-control" placeholder="voce@clinica.com.br" autocomplete="email" />
+      </div>
+      <div style="text-align:left;margin-bottom:18px;">
+        <label class="field-lbl" for="password">Senha</label>
+        <input id="password" type="password" class="form-control" placeholder="••••••••" autocomplete="current-password" />
+      </div>
+      <button id="btn-login" class="btn-primary btn-full"><i class="bi bi-box-arrow-in-right"></i> Entrar</button>
+      <p id="auth-status" class="status-text err"></p>
+    </div>
+  </div>
+
+  <div id="main-app" class="hidden">
+    <div id="sidebar-container"></div>
+
+    <main class="content-area">
+      <header class="page-header">
+        <span class="eyebrow"><i class="bi bi-sliders"></i> Preferências do Sistema</span>
+        <h1>Configurações</h1>
+        <p>Gerencie a chave local da API do Gemini usada na leitura automática de solicitações e consulte os dados da sua sessão.</p>
+      </header>
+
+      <!-- Card API Key -->
+      <section class="card">
+        <div class="section-head">
+          <div class="section-title">
+            <div class="section-icon"><i class="bi bi-key-fill"></i></div>
+            <div>
+              <h3>API Key do Google AI Studio (Gemini)</h3>
+              <span>Armazenamento local por navegador (Fase 1)</span>
+            </div>
+          </div>
+          <span id="key-state-badge" class="status-badge pending">
+            <i class="bi bi-exclamation-circle"></i> Não configurada
+          </span>
+        </div>
+
+        <div class="info-box">
+          <i class="bi bi-shield-lock-fill"></i>
+          <div>
+            A chave fica salva apenas no <code>localStorage</code> deste navegador e não vai para o repositório no GitHub.
+            Ao liberar o painel para outros usuários (Fase 2), o ideal é mover a chamada da IA para um backend/proxy seguro.
+          </div>
+        </div>
+
+        <label class="field-lbl" for="gemini-key">Chave de API (Gemini)</label>
+        <div class="input-action-wrap">
+          <input id="gemini-key" type="password" class="form-control" placeholder="AIzaSy..." autocomplete="off" spellcheck="false" />
+          <button type="button" id="btn-toggle-key" class="btn-eye" title="Mostrar ou ocultar chave" aria-label="Mostrar ou ocultar chave">
+            <i class="bi bi-eye"></i>
+          </button>
+        </div>
+
+        <div class="actions-row">
+          <button id="btn-save-key" class="btn-primary" style="flex:1;min-width:220px;">
+            <i class="bi bi-check2-circle"></i> Salvar chave neste navegador
+          </button>
+          <button id="btn-clear-key" class="btn-danger">
+            <i class="bi bi-trash3"></i> Limpar
+          </button>
+        </div>
+        <p id="key-status" class="status-text"></p>
+      </section>
+
+      <!-- Card Sessão Atual -->
+      <section class="card">
+        <div class="section-head">
+          <div class="section-title">
+            <div class="section-icon" style="background:#e0f2fe;color:#0284c7;"><i class="bi bi-person-check-fill"></i></div>
+            <div>
+              <h3>Sessão Atual</h3>
+              <span>Conta autenticada no Firebase Authentication</span>
+            </div>
+          </div>
+          <button type="button" id="btn-logout-card" class="btn-secondary">
+            <i class="bi bi-box-arrow-right"></i> Sair da conta
+          </button>
+        </div>
+
+        <div class="account-grid">
+          <div class="meta-tile">
+            <div class="meta-label">E-mail conectado</div>
+            <div class="meta-value" id="account-email">—</div>
+          </div>
+          <div class="meta-tile">
+            <div class="meta-label">Identificador (UID)</div>
+            <div class="meta-value tabular" id="account-uid">—</div>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script src="./menu.js"></script>
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+    import { getAuth, signInWithEmailAndPassword, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyAR6PMrVsxUKPepynewl1k1PfCbqOSmQI4",
+      authDomain: "cirurgias-eletivas.firebaseapp.com",
+      projectId: "cirurgias-eletivas",
+      storageBucket: "cirurgias-eletivas.firebasestorage.app",
+      messagingSenderId: "316732764787",
+      appId: "1:316732764787:web:8ac7d3b403ae7635367006"
+    };
+
+    const STORAGE_KEY = "gemini_api_key_fase1";
+    const app = initializeApp(firebaseConfig);
+    const auth = getAuth(app);
+    const el = (id) => document.getElementById(id);
+
+    function atualizarBadgeChave(valor) {
+      const badge = el("key-state-badge");
+      if (valor && valor.trim()) {
+        badge.className = "status-badge ok";
+        badge.innerHTML = `<i class="bi bi-check-circle-fill"></i> Configurada`;
+      } else {
+        badge.className = "status-badge pending";
+        badge.innerHTML = `<i class="bi bi-exclamation-circle"></i> Não configurada`;
+      }
+    }
+
+    async function fazerLogin() {
+      el("auth-status").textContent = "Autenticando...";
+      try {
+        await signInWithEmailAndPassword(auth, el("email").value.trim(), el("password").value);
+        sessionStorage.setItem("auth_ok", "1");
+      } catch (err) {
+        el("auth-status").textContent = "Erro: " + err.message;
+      }
+    }
+
+    async function fazerLogout() {
+      sessionStorage.removeItem("auth_ok");
+      await signOut(auth);
+    }
+
+    el("btn-login").addEventListener("click", fazerLogin);
+    el("password").addEventListener("keydown", (e) => { if (e.key === "Enter") fazerLogin(); });
+    el("btn-logout")?.addEventListener("click", fazerLogout);
+    el("btn-logout-card").addEventListener("click", fazerLogout);
+
+    onAuthStateChanged(auth, (user) => {
+      document.documentElement.classList.remove("auth-booting");
+      if (user) {
+        sessionStorage.setItem("auth_ok", "1");
+        el("auth-screen").classList.add("hidden");
+        el("main-app").classList.remove("hidden");
+        if (el("user-email")) el("user-email").textContent = user.email;
+        if (el("user-uid")) el("user-uid").textContent = user.uid;
+        el("account-email").textContent = user.email || "—";
+        el("account-uid").textContent = user.uid || "—";
+
+        const saved = localStorage.getItem(STORAGE_KEY) || "";
+        el("gemini-key").value = saved;
+        atualizarBadgeChave(saved);
+        if (saved) {
+          el("key-status").textContent = "Chave carregada deste navegador.";
+          el("key-status").className = "status-text ok";
+        } else {
+          el("key-status").textContent = "";
+          el("key-status").className = "status-text";
+        }
+      } else {
+        sessionStorage.removeItem("auth_ok");
+        el("auth-screen").classList.remove("hidden");
+        el("main-app").classList.add("hidden");
+      }
+    });
+
+    el("btn-toggle-key").addEventListener("click", () => {
+      const inp = el("gemini-key");
+      const mostrando = inp.type === "text";
+      inp.type = mostrando ? "password" : "text";
+      el("btn-toggle-key").innerHTML = mostrando
+        ? `<i class="bi bi-eye"></i>`
+        : `<i class="bi bi-eye-slash"></i>`;
+    });
+
+    function salvarChave() {
+      const k = el("gemini-key").value.trim();
+      if (!k) {
+        el("key-status").textContent = "Informe uma chave válida.";
+        el("key-status").className = "status-text err";
+        atualizarBadgeChave("");
+        return;
+      }
+      localStorage.setItem(STORAGE_KEY, k);
+      atualizarBadgeChave(k);
+      el("key-status").textContent = "Chave salva com sucesso neste navegador!";
+      el("key-status").className = "status-text ok";
+    }
+
+    el("btn-save-key").addEventListener("click", salvarChave);
+    el("gemini-key").addEventListener("keydown", (e) => { if (e.key === "Enter") salvarChave(); });
+
+    el("btn-clear-key").addEventListener("click", () => {
+      localStorage.removeItem(STORAGE_KEY);
+      el("gemini-key").value = "";
+      el("gemini-key").type = "password";
+      el("btn-toggle-key").innerHTML = `<i class="bi bi-eye"></i>`;
+      atualizarBadgeChave("");
+      el("key-status").textContent = "Chave removida deste navegador.";
+      el("key-status").className = "status-text info";
+    });
+  </script>
+</body>
+</html>

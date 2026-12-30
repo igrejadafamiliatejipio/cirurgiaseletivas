@@ -1,0 +1,1158 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Pacientes Salvos — Cirurgias Eletivas</title>
+  <script>
+    if (sessionStorage.getItem("auth_ok") === "1") {
+      document.documentElement.classList.add("auth-booting");
+    }
+  </script>
+  <style>
+    html.auth-booting #auth-screen { display: none !important; }
+    html.auth-booting #main-app { display: flex !important; }
+  </style>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" />
+  <style>
+    :root {
+      --bg-canvas: #f3f6f8;
+      --bg-surface: #ffffff;
+      --bg-subtle: #f8fafc;
+      --border: rgba(15, 23, 42, 0.08);
+      --border-strong: rgba(15, 23, 42, 0.14);
+      --ink: #0f172a;
+      --ink-2: #334155;
+      --muted: #64748b;
+      --primary: #0f766e;
+      --primary-hover: #0d9488;
+      --primary-ring: rgba(15, 118, 110, 0.16);
+      --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.04);
+      --shadow-md: 0 8px 24px -12px rgba(15, 23, 42, 0.10), 0 2px 6px rgba(15, 23, 42, 0.03);
+      --shadow-lg: 0 20px 44px -20px rgba(15, 23, 42, 0.2);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: "Plus Jakarta Sans", system-ui, -apple-system, sans-serif; }
+    body {
+      background:
+        radial-gradient(900px 400px at 8% -5%, rgba(15, 118, 110, 0.07), transparent 60%),
+        radial-gradient(700px 360px at 95% 0%, rgba(2, 132, 199, 0.05), transparent 55%),
+        var(--bg-canvas);
+      color: var(--ink);
+      min-height: 100vh;
+      display: flex;
+      font-size: 13.5px;
+      line-height: 1.45;
+      -webkit-font-smoothing: antialiased;
+    }
+    .hidden { display: none !important; }
+    .tabular { font-variant-numeric: tabular-nums; }
+
+    /* Auth */
+    #auth-screen {
+      display: flex; align-items: center; justify-content: center; width: 100%; min-height: 100vh; padding: 24px;
+      background:
+        radial-gradient(700px 500px at 20% 15%, rgba(13, 148, 136, 0.16), transparent 60%),
+        radial-gradient(600px 480px at 85% 85%, rgba(2, 132, 199, 0.12), transparent 60%),
+        #f1f5f9;
+    }
+    .auth-card {
+      background: rgba(255, 255, 255, 0.94); backdrop-filter: blur(12px);
+      border: 1px solid rgba(255, 255, 255, 0.9); box-shadow: var(--shadow-lg);
+      border-radius: 22px; padding: 40px 34px; width: 100%; max-width: 420px; text-align: center;
+    }
+    .auth-logo {
+      width: 54px; height: 54px; border-radius: 16px; margin: 0 auto 16px;
+      display: grid; place-items: center; font-size: 1.5rem; color: #fff;
+      background: linear-gradient(135deg, #0f766e, #0d9488);
+      box-shadow: 0 10px 22px -8px rgba(15, 118, 110, 0.55);
+    }
+    .auth-card h2 { font-size: 1.4rem; font-weight: 800; letter-spacing: -0.02em; margin-bottom: 4px; }
+    .auth-card > p { font-size: 0.85rem; color: var(--muted); margin-bottom: 24px; }
+
+    /* Sidebar (menu.js) */
+    #main-app { display: flex; width: 100%; }
+    .sidebar {
+      width: 256px; background: var(--bg-surface); border-right: 1px solid var(--border);
+      display: flex; flex-direction: column; padding: 24px 16px; flex-shrink: 0;
+      position: sticky; top: 0; height: 100vh;
+    }
+    .sidebar-brand {
+      display: flex; align-items: center; gap: 10px; font-weight: 800; font-size: 1.02rem;
+      letter-spacing: -0.02em; color: var(--primary); margin-bottom: 28px; padding: 4px 10px;
+    }
+    .nav-menu { list-style: none; display: flex; flex-direction: column; gap: 4px; flex-grow: 1; }
+    .nav-item {
+      display: flex; align-items: center; gap: 11px; padding: 10px 12px; border-radius: 11px;
+      color: #475569; text-decoration: none; font-size: 0.87rem; font-weight: 600;
+      transition: all 0.16s ease;
+    }
+    .nav-item:hover { background: #f1f5f9; color: var(--ink); }
+    .nav-item.active {
+      background: linear-gradient(135deg, #ecfdf5, #f0fdfa);
+      color: var(--primary); box-shadow: inset 0 0 0 1px rgba(15, 118, 110, 0.16);
+    }
+    .user-footer { border-top: 1px solid var(--border); padding-top: 14px; margin-top: auto; }
+    .user-info { display: flex; flex-direction: column; gap: 2px; font-size: 0.72rem; color: var(--muted); margin-bottom: 10px; word-break: break-all; padding: 0 4px; }
+    .user-info strong { font-size: 0.8rem; color: var(--ink); }
+
+    /* Conteúdo */
+    .content-area { flex-grow: 1; padding: 30px 36px 48px; max-width: 1260px; margin: 0 auto; width: 100%; }
+    .page-header { display: flex; justify-content: space-between; align-items: flex-end; flex-wrap: wrap; gap: 16px; margin-bottom: 20px; }
+    .eyebrow {
+      display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px; border-radius: 999px;
+      background: #e6f6f3; color: var(--primary); font-size: 0.72rem; font-weight: 700; margin-bottom: 8px;
+    }
+    .page-header h1 { font-size: 1.65rem; font-weight: 800; letter-spacing: -0.03em; line-height: 1.15; }
+    .page-header p { font-size: 0.86rem; color: var(--muted); margin-top: 4px; }
+
+    /* KPI Strip */
+    .kpi-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-bottom: 18px; }
+    .kpi-card {
+      background: #fff; border: 1px solid var(--border); border-radius: 15px;
+      padding: 15px 16px; display: flex; align-items: center; gap: 13px;
+      box-shadow: var(--shadow-sm);
+    }
+    .kpi-icon {
+      width: 40px; height: 40px; border-radius: 12px; display: grid; place-items: center;
+      font-size: 1.15rem; flex-shrink: 0;
+    }
+    .kpi-val { font-size: 1.38rem; font-weight: 800; letter-spacing: -0.03em; line-height: 1.1; }
+    .kpi-lbl { font-size: 0.74rem; font-weight: 600; color: var(--muted); margin-top: 2px; }
+
+    /* Inputs e botões */
+    label.field-lbl { display: block; font-size: 0.75rem; font-weight: 700; color: var(--ink-2); margin-bottom: 5px; }
+    .hint-tag {
+      font-weight: 600; font-size: 0.67rem; color: var(--muted); background: #f1f5f9;
+      padding: 1px 7px; border-radius: 999px; margin-left: 4px;
+    }
+    .form-control {
+      width: 100%; padding: 9.5px 12px; border-radius: 10px; border: 1px solid var(--border-strong);
+      background: #fff; color: var(--ink); font-size: 0.86rem; transition: all 0.15s ease;
+    }
+    .form-control:hover { border-color: rgba(15, 23, 42, 0.25); }
+    .form-control:focus { outline: none; border-color: var(--primary); box-shadow: 0 0 0 3px var(--primary-ring); }
+
+    .btn-primary {
+      padding: 10px 16px; border: none; border-radius: 10px; color: #fff;
+      background: linear-gradient(135deg, #0f766e, #0d9488);
+      font-weight: 700; font-size: 0.85rem; cursor: pointer;
+      display: inline-flex; align-items: center; justify-content: center; gap: 7px;
+      box-shadow: 0 6px 14px -8px rgba(15, 118, 110, 0.6); transition: all 0.15s ease;
+    }
+    .btn-primary:hover:not(:disabled) { transform: translateY(-1px); }
+    .btn-primary:disabled { opacity: 0.6; cursor: not-allowed; }
+    .btn-secondary {
+      padding: 8.5px 13px; border-radius: 10px; border: 1px solid var(--border-strong);
+      background: #fff; color: var(--ink-2); font-weight: 600; font-size: 0.82rem;
+      cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+      transition: all 0.15s ease; text-decoration: none;
+    }
+    .btn-secondary:hover { background: #f8fafc; border-color: rgba(15, 23, 42, 0.22); }
+    .btn-danger {
+      padding: 8.5px 13px; border-radius: 10px; border: 1px solid #fecaca;
+      background: #fef2f2; color: #b91c1c; font-weight: 700; font-size: 0.82rem;
+      cursor: pointer; display: inline-flex; align-items: center; gap: 6px;
+    }
+    .btn-danger:hover { background: #fee2e2; }
+
+    /* Toolbar de filtros */
+    .toolbar {
+      background: #fff; border: 1px solid var(--border); border-radius: 16px;
+      padding: 14px 16px; margin-bottom: 14px; box-shadow: var(--shadow-sm);
+      display: flex; flex-direction: column; gap: 12px;
+    }
+    .toolbar-top { display: grid; grid-template-columns: 1fr 200px auto; gap: 10px; align-items: center; }
+    .search-wrap { position: relative; }
+    .search-wrap i { position: absolute; left: 12px; top: 50%; transform: translateY(-50%); color: #94a3b8; font-size: 0.9rem; }
+    .search-wrap input { padding-left: 36px; }
+
+    .filter-chips { display: flex; gap: 6px; flex-wrap: wrap; }
+    .chip-tab {
+      padding: 6px 12px; border-radius: 999px; border: 1px solid var(--border);
+      background: #f8fafc; color: #475569; font-size: 0.76rem; font-weight: 600;
+      cursor: pointer; display: inline-flex; align-items: center; gap: 6px;
+      transition: all 0.14s ease;
+    }
+    .chip-tab:hover { background: #f1f5f9; color: var(--ink); }
+    .chip-tab.active {
+      background: var(--ink); color: #fff; border-color: var(--ink);
+    }
+    .chip-count {
+      padding: 1px 6px; border-radius: 999px; font-size: 0.68rem; font-weight: 700;
+      background: rgba(15, 23, 42, 0.08); color: #475569;
+    }
+    .chip-tab.active .chip-count { background: rgba(255, 255, 255, 0.22); color: #fff; }
+
+    /* Lista moderna (sem cara de planilha) */
+    .list-head {
+      display: grid;
+      grid-template-columns: minmax(190px, 1.35fr) minmax(130px, 0.95fr) minmax(160px, 1.25fr) minmax(135px, 0.9fr) minmax(150px, 0.95fr) 92px;
+      gap: 14px;
+      padding: 0 18px 8px 22px;
+      font-size: 0.69rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: #94a3b8;
+    }
+    .patient-list { display: flex; flex-direction: column; gap: 8px; }
+    .patient-row {
+      position: relative;
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 12px 16px 12px 20px;
+      display: grid;
+      grid-template-columns: minmax(190px, 1.35fr) minmax(130px, 0.95fr) minmax(160px, 1.25fr) minmax(135px, 0.9fr) minmax(150px, 0.95fr) 92px;
+      gap: 14px;
+      align-items: center;
+      cursor: pointer;
+      box-shadow: var(--shadow-sm);
+      transition: transform 0.14s ease, border-color 0.15s ease, box-shadow 0.16s ease;
+      overflow: hidden;
+    }
+    .patient-row::before {
+      content: ""; position: absolute; left: 0; top: 8px; bottom: 8px; width: 4px;
+      border-radius: 0 4px 4px 0; background: var(--stripe, #cbd5e1);
+    }
+    .patient-row:hover {
+      transform: translateY(-1px);
+      border-color: rgba(15, 118, 110, 0.28);
+      box-shadow: var(--shadow-md);
+    }
+
+    .patient-main { display: flex; align-items: center; gap: 11px; min-width: 0; }
+    .avatar {
+      width: 34px; height: 34px; border-radius: 11px; flex-shrink: 0;
+      display: grid; place-items: center; font-size: 0.74rem; font-weight: 800;
+      background: #f1f5f9; color: #334155;
+    }
+    .cell-text { font-size: 0.83rem; color: var(--ink-2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .cell-name { font-size: 0.86rem; font-weight: 700; color: var(--ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+    .sla-mini-top { display: flex; justify-content: space-between; font-size: 0.7rem; font-weight: 700; gap: 6px; }
+    .sla-track-sm { width: 100%; height: 6px; background: #e2e8f0; border-radius: 999px; overflow: hidden; margin-top: 5px; }
+    .sla-fill { height: 100%; border-radius: 999px; transition: width 0.25s ease; }
+    .nip-chip {
+      display: inline-flex; align-items: center; gap: 4px; margin-top: 4px;
+      font-size: 0.65rem; font-weight: 700; color: #b91c1c; background: #fee2e2;
+      padding: 1px 6px; border-radius: 999px;
+    }
+
+    .status-col { display: flex; flex-direction: column; align-items: flex-start; gap: 4px; }
+    .status-pill {
+      display: inline-flex; align-items: center; gap: 5px; padding: 3px 9px; border-radius: 999px;
+      font-size: 0.71rem; font-weight: 700; white-space: nowrap;
+      border: 1px solid transparent;
+    }
+    .valor-mini { font-size: 0.72rem; font-weight: 600; color: var(--muted); padding-left: 2px; }
+
+    .btn-open {
+      padding: 7px 10px; border-radius: 9px; border: 1px solid var(--border);
+      background: #f8fafc; color: var(--ink-2); font-size: 0.76rem; font-weight: 700;
+      cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 5px;
+      transition: all 0.14s ease;
+    }
+    .patient-row:hover .btn-open { background: #ecfdf5; border-color: rgba(15, 118, 110, 0.28); color: var(--primary); }
+
+    .empty-state {
+      background: #fff; border: 1px dashed var(--border-strong); border-radius: 16px;
+      padding: 44px 20px; text-align: center; color: var(--muted);
+    }
+    .empty-state i { font-size: 2rem; color: #94a3b8; display: block; margin-bottom: 10px; }
+
+    /* Drawer lateral moderno (Detalhes e Edição) */
+    .drawer-backdrop {
+      position: fixed; inset: 0; z-index: 60;
+      background: rgba(15, 23, 42, 0.42); backdrop-filter: blur(4px);
+      display: flex; justify-content: flex-end;
+      opacity: 0; pointer-events: none; transition: opacity 0.22s ease;
+    }
+    .drawer-backdrop.open { opacity: 1; pointer-events: auto; }
+    .drawer {
+      width: 100%; max-width: 720px; height: 100vh;
+      background: #f8fafc; box-shadow: -20px 0 50px -20px rgba(15, 23, 42, 0.28);
+      display: flex; flex-direction: column;
+      transform: translateX(100%); transition: transform 0.26s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .drawer-backdrop.open .drawer { transform: translateX(0); }
+
+    .drawer-header {
+      padding: 18px 22px; background: #fff; border-bottom: 1px solid var(--border);
+      display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-shrink: 0;
+    }
+    .drawer-title-wrap { display: flex; align-items: center; gap: 12px; min-width: 0; }
+    .drawer-title-wrap h3 { font-size: 1.08rem; font-weight: 800; letter-spacing: -0.02em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .drawer-body { padding: 18px 20px; overflow-y: auto; flex: 1; }
+
+    .drawer-section {
+      background: #fff; border: 1px solid var(--border); border-radius: 14px;
+      padding: 16px; margin-bottom: 12px;
+    }
+    .section-mini-title {
+      font-size: 0.78rem; font-weight: 800; color: var(--ink); display: flex; align-items: center; gap: 8px; margin-bottom: 12px;
+    }
+    .section-mini-title i { color: var(--primary); font-size: 0.95rem; }
+
+    .form-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; }
+    .col-full { grid-column: 1 / -1; }
+
+    /* Switch */
+    .toggle-card {
+      display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;
+      padding: 12px 14px; border-radius: 12px; border: 1px solid var(--border); background: var(--bg-subtle);
+      transition: all 0.16s ease;
+    }
+    .toggle-card.is-on { background: #ecfdf5; border-color: rgba(15, 118, 110, 0.3); }
+    .toggle-card.is-alert { background: #fff1f2; border-color: #fecdd3; }
+    .switch-label { display: flex; align-items: center; gap: 10px; cursor: pointer; user-select: none; }
+    .switch-input { position: absolute; opacity: 0; width: 0; height: 0; }
+    .switch-track {
+      width: 40px; height: 22px; border-radius: 999px; background: #cbd5e1;
+      position: relative; transition: background 0.18s ease; flex-shrink: 0;
+    }
+    .switch-track::after {
+      content: ""; position: absolute; top: 3px; left: 3px; width: 16px; height: 16px;
+      border-radius: 50%; background: #fff; box-shadow: 0 1px 3px rgba(0, 0, 0, 0.2); transition: transform 0.18s ease;
+    }
+    .switch-input:checked + .switch-track { background: var(--primary); }
+    .switch-input:checked + .switch-track.alert-switch { background: #dc2626; }
+    .switch-input:checked + .switch-track::after { transform: translateX(18px); }
+    .switch-text strong { display: block; font-size: 0.83rem; color: var(--ink); }
+    .switch-text small { display: block; font-size: 0.72rem; color: var(--muted); }
+
+    /* Timeline bifurcada */
+    .tl-flow {
+      display: grid; grid-template-columns: 1fr auto 1fr auto 1.5fr auto 1fr;
+      align-items: center; gap: 6px;
+    }
+    .tl-arrow { color: #cbd5e1; font-size: 0.85rem; text-align: center; }
+    .tl-arrow.lit { color: var(--primary); }
+    .tl-node {
+      width: 100%; border: 1.5px solid var(--border-strong); background: #fff; color: var(--ink-2);
+      border-radius: 11px; padding: 9px 10px; text-align: left; cursor: pointer;
+      transition: all 0.15s ease; display: flex; flex-direction: column; gap: 2px;
+    }
+    .tl-node:hover { border-color: rgba(15, 118, 110, 0.45); }
+    .tl-meta { display: flex; align-items: center; justify-content: space-between; font-size: 0.62rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em; color: var(--muted); }
+    .tl-title { font-size: 0.75rem; font-weight: 700; line-height: 1.22; }
+    .tl-node.state-done { background: #f0fdfa; border-color: #5eead4; color: #0f766e; }
+    .tl-node.state-done .tl-meta { color: #0f766e; }
+    .tl-node.state-active { background: linear-gradient(135deg, #0f766e, #0d9488); border-color: #0f766e; color: #fff; }
+    .tl-node.state-active .tl-meta { color: #ccfbf1; }
+    .tl-node.branch-auth.state-active { background: linear-gradient(135deg, #0284c7, #0ea5e9); border-color: #0284c7; color: #fff; }
+    .tl-node.branch-auth.state-active .tl-meta { color: #e0f2fe; }
+    .tl-node.branch-auth.state-done { background: #f0f9ff; border-color: #7dd3fc; color: #0369a1; }
+    .tl-node.branch-auth.state-done .tl-meta { color: #0369a1; }
+    .tl-node.branch-other.state-active { background: linear-gradient(135deg, #ea580c, #f97316); border-color: #ea580c; color: #fff; }
+    .tl-node.branch-other.state-active .tl-meta { color: #ffedd5; }
+    .tl-node.branch-other.state-done { background: #fff7ed; border-color: #fdba74; color: #c2410c; }
+    .tl-node.branch-other.state-done .tl-meta { color: #c2410c; }
+    .tl-node.step-realizada.state-active { background: linear-gradient(135deg, #16a34a, #22c55e); border-color: #16a34a; color: #fff; }
+    .tl-node.step-realizada.state-active .tl-meta { color: #dcfce7; }
+    .tl-node.state-blocked { opacity: 0.42; background: #f8fafc; border-style: dashed; border-color: #cbd5e1; color: #64748b; }
+    .tl-node.state-blocked:hover { opacity: 0.9; }
+    .tl-branch-box { padding: 7px; border-radius: 12px; background: #f8fafc; border: 1px dashed rgba(15, 23, 42, 0.16); display: flex; flex-direction: column; gap: 5px; }
+    .tl-or { display: flex; align-items: center; gap: 6px; font-size: 0.62rem; font-weight: 800; color: #94a3b8; letter-spacing: 0.08em; }
+    .tl-or::before, .tl-or::after { content: ""; flex: 1; height: 1px; background: #e2e8f0; }
+
+    /* SLA modal */
+    .sla-big-num { font-size: 1.3rem; font-weight: 800; letter-spacing: -0.02em; }
+    .sla-big-num small { font-size: 0.78rem; font-weight: 600; color: var(--muted); }
+    .sla-track-lg { width: 100%; height: 11px; background: #e2e8f0; border-radius: 999px; overflow: hidden; margin: 10px 0 6px; }
+    .sla-ticks { display: flex; justify-content: space-between; font-size: 0.67rem; color: #94a3b8; font-weight: 600; }
+
+    /* Pós 21 */
+    .pos21-box {
+      border: 1px solid #fecdd3; background: linear-gradient(180deg, #fff5f5 0%, #fff 100%);
+      border-radius: 14px; padding: 16px; margin-bottom: 12px;
+    }
+    .acomp-list { display: flex; flex-direction: column; gap: 8px; margin-top: 10px; }
+    .acomp-item {
+      display: grid; grid-template-columns: auto 1fr auto; gap: 8px; align-items: center;
+      background: #fff; border: 1px solid var(--border); border-radius: 11px; padding: 8px;
+    }
+    .acomp-date-badge {
+      padding: 4px 8px; border-radius: 7px; background: #ecfdf5; color: var(--primary);
+      font-size: 0.72rem; font-weight: 700; white-space: nowrap; display: inline-flex; align-items: center; gap: 4px;
+    }
+    .acomp-del {
+      width: 28px; height: 28px; border-radius: 7px; border: none; background: transparent;
+      color: #94a3b8; cursor: pointer; display: grid; place-items: center;
+    }
+    .acomp-del:hover { background: #fee2e2; color: #dc2626; }
+
+    /* BOTÃO REALIZADO (último elemento do conteúdo antes do footer de salvar) */
+    .btn-realizado-toggle {
+      width: 100%; padding: 15px 18px; border-radius: 14px; border: none; cursor: pointer;
+      display: flex; align-items: center; justify-content: center; gap: 9px;
+      font-size: 0.96rem; font-weight: 800; letter-spacing: -0.01em; color: #fff;
+      background: linear-gradient(135deg, #dc2626, #ef4444);
+      box-shadow: 0 10px 22px -10px rgba(220, 38, 38, 0.72);
+      transition: background 0.22s ease, transform 0.14s ease, box-shadow 0.22s ease;
+    }
+    .btn-realizado-toggle:hover { transform: translateY(-1px); }
+    .btn-realizado-toggle.is-done {
+      background: linear-gradient(135deg, #15803d, #22c55e);
+      box-shadow: 0 10px 22px -10px rgba(22, 163, 74, 0.74);
+    }
+
+    .drawer-footer {
+      padding: 14px 20px; background: #fff; border-top: 1px solid var(--border);
+      flex-shrink: 0;
+    }
+    .drawer-footer-actions { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; }
+    .status-msg { font-size: 0.8rem; font-weight: 600; margin-top: 8px; min-height: 16px; }
+    .status-msg.ok { color: #15803d; }
+    .status-msg.err { color: #dc2626; }
+
+    .spin { display: inline-block; animation: spin 0.9s linear infinite; }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    @media (max-width: 1120px) {
+      .kpi-grid { grid-template-columns: repeat(2, 1fr); }
+      .list-head { display: none; }
+      .patient-row { grid-template-columns: 1fr 1fr; padding: 14px 16px 14px 20px; }
+    }
+    @media (max-width: 920px) {
+      body { flex-direction: column; }
+      .sidebar { width: 100%; height: auto; position: static; border-right: none; border-bottom: 1px solid var(--border); }
+      .content-area { padding: 20px 16px 36px; }
+      .toolbar-top { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 680px) {
+      .kpi-grid, .form-grid, .patient-row { grid-template-columns: 1fr; }
+      .tl-flow { grid-template-columns: 1fr; gap: 5px; }
+      .tl-arrow { transform: rotate(90deg); }
+      .acomp-item { grid-template-columns: 1fr auto; }
+      .acomp-date-badge { grid-column: 1 / -1; justify-self: start; }
+    }
+  </style>
+</head>
+<body>
+  <div id="auth-screen">
+    <div class="auth-card">
+      <div class="auth-logo"><i class="bi bi-people-fill"></i></div>
+      <h2>Pacientes Salvos</h2>
+      <p>Entre para acompanhar prazos e gerenciar solicitações</p>
+      <div style="text-align:left;margin-bottom:12px;">
+        <label class="field-lbl" for="email">E-mail</label>
+        <input id="email" type="email" class="form-control" placeholder="voce@clinica.com.br" autocomplete="email" />
+      </div>
+      <div style="text-align:left;margin-bottom:18px;">
+        <label class="field-lbl" for="password">Senha</label>
+        <input id="password" type="password" class="form-control" placeholder="••••••••" autocomplete="current-password" />
+      </div>
+      <button id="btn-login" class="btn-primary" style="width:100%;"><i class="bi bi-box-arrow-in-right"></i> Entrar</button>
+      <p id="auth-status" class="status-msg err"></p>
+    </div>
+  </div>
+
+  <div id="main-app" class="hidden">
+    <div id="sidebar-container"></div>
+
+    <main class="content-area">
+      <header class="page-header">
+        <div>
+          <span class="eyebrow"><i class="bi bi-activity"></i> Painel de Acompanhamento</span>
+          <h1>Pacientes Salvos</h1>
+          <p>Clique em qualquer solicitação para abrir os detalhes completos, acompanhar prazos e atualizar o status.</p>
+        </div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <button id="btn-refresh" class="btn-secondary"><i class="bi bi-arrow-clockwise"></i> Atualizar</button>
+          <a href="./index.html" class="btn-primary"><i class="bi bi-plus-lg"></i> Nova Solicitação</a>
+        </div>
+      </header>
+
+      <!-- KPIs -->
+      <section class="kpi-grid">
+        <div class="kpi-card">
+          <div class="kpi-icon" style="background:#f1f5f9;color:#0f172a;"><i class="bi bi-folder2-open"></i></div>
+          <div><div class="kpi-val tabular" id="kpi-total">0</div><div class="kpi-lbl">Total de pacientes</div></div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-icon" style="background:#e0f2fe;color:#0284c7;"><i class="bi bi-hourglass-split"></i></div>
+          <div><div class="kpi-val tabular" id="kpi-andamento">0</div><div class="kpi-lbl">Dentro do prazo</div></div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-icon" style="background:#fee2e2;color:#dc2626;"><i class="bi bi-exclamation-octagon"></i></div>
+          <div><div class="kpi-val tabular" id="kpi-alerta">0</div><div class="kpi-lbl">≥ 21 dias úteis / NIP</div></div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-icon" style="background:#dcfce7;color:#16a34a;"><i class="bi bi-check2-circle"></i></div>
+          <div><div class="kpi-val tabular" id="kpi-realizadas">0</div><div class="kpi-lbl" id="kpi-valor-sub">Cirurgias realizadas</div></div>
+        </div>
+      </section>
+
+      <!-- Filtros -->
+      <section class="toolbar">
+        <div class="toolbar-top">
+          <div class="search-wrap">
+            <i class="bi bi-search"></i>
+            <input id="search-input" type="text" class="form-control" placeholder="Buscar por paciente, cirurgião, cirurgia, convênio ou hospital..." />
+          </div>
+          <select id="filter-sla" class="form-control">
+            <option value="">Todos os prazos</option>
+            <option value="none">Aguardando e-mail</option>
+            <option value="ok">No prazo</option>
+            <option value="warn">Atenção / crítico</option>
+            <option value="danger">21d úteis ou estourado</option>
+          </select>
+          <span style="font-size:0.8rem;font-weight:600;color:var(--muted);white-space:nowrap;" class="tabular"><strong id="total-count" style="color:var(--ink);">0</strong> exibido(s)</span>
+        </div>
+        <div class="filter-chips" id="status-chips"></div>
+      </section>
+
+      <!-- Cabeçalho sutil (desktop) -->
+      <div class="list-head">
+        <span>Paciente</span>
+        <span>Cirurgião</span>
+        <span>Cirurgia</span>
+        <span>Prazo (21d úteis)</span>
+        <span>Status &amp; Valor</span>
+        <span style="text-align:right;">Ação</span>
+      </div>
+
+      <div id="patients-list" class="patient-list"></div>
+      <p id="list-status" class="status-msg"></p>
+    </main>
+  </div>
+
+  <!-- Drawer Lateral Moderno -->
+  <div id="edit-drawer" class="drawer-backdrop">
+    <div class="drawer" role="dialog" aria-modal="true">
+      <div class="drawer-header">
+        <div class="drawer-title-wrap">
+          <div class="avatar" id="d-avatar" style="width:40px;height:40px;font-size:0.85rem;">P</div>
+          <div style="min-width:0;">
+            <h3 id="d-header-nome">Paciente</h3>
+            <div id="d-header-sub" style="margin-top:2px;"></div>
+          </div>
+        </div>
+        <button id="btn-close-modal" class="btn-secondary" title="Fechar (Esc)"><i class="bi bi-x-lg"></i></button>
+      </div>
+
+      <div class="drawer-body">
+        <!-- 1. Dados -->
+        <div class="drawer-section">
+          <div class="section-mini-title"><i class="bi bi-person-vcard"></i> Dados da Solicitação</div>
+          <div class="form-grid">
+            <div><label class="field-lbl" for="m_nome_paciente">Nome do Paciente</label><input id="m_nome_paciente" type="text" class="form-control" /></div>
+            <div><label class="field-lbl" for="m_cirurgiao">Cirurgião</label><input id="m_cirurgiao" type="text" class="form-control" /></div>
+            <div><label class="field-lbl" for="m_convenio">Convênio</label><input id="m_convenio" type="text" class="form-control" /></div>
+            <div><label class="field-lbl" for="m_hospital">Hospital</label><input id="m_hospital" type="text" class="form-control" /></div>
+            <div class="col-full"><label class="field-lbl" for="m_cirurgia">Cirurgia / Procedimento</label><input id="m_cirurgia" type="text" class="form-control" /></div>
+          </div>
+        </div>
+
+        <!-- 2. E-mail & Valor -->
+        <div class="drawer-section">
+          <div class="section-mini-title"><i class="bi bi-envelope-check"></i> Envio, Confirmação &amp; Valor</div>
+          <div class="form-grid" style="margin-bottom:12px;">
+            <div>
+              <label class="field-lbl" for="m_data_envio_email">Data de envio por e-mail <span class="hint-tag">Manual</span></label>
+              <input id="m_data_envio_email" type="date" class="form-control tabular" />
+            </div>
+            <div>
+              <label class="field-lbl" for="m_valor">Valor (R$)</label>
+              <input id="m_valor" type="number" step="0.01" min="0" class="form-control tabular" placeholder="0,00" />
+            </div>
+          </div>
+
+          <div id="m_confirm_card" class="toggle-card">
+            <label class="switch-label" for="m_check_email_recebido">
+              <input id="m_check_email_recebido" type="checkbox" class="switch-input" />
+              <span class="switch-track"></span>
+              <span class="switch-text">
+                <strong>Confirmação de e-mail recebido</strong>
+                <small>Conta os 21 dias úteis a partir desta data</small>
+              </span>
+            </label>
+            <div id="m_data_confirmacao_wrap" class="hidden" style="min-width:190px;">
+              <label class="field-lbl" for="m_data_confirmacao_email" style="margin-bottom:4px;">Data da confirmação</label>
+              <input id="m_data_confirmacao_email" type="date" class="form-control tabular" />
+            </div>
+          </div>
+        </div>
+
+        <!-- 3. Linha do tempo bifurcada -->
+        <div class="drawer-section">
+          <div class="section-mini-title"><i class="bi bi-diagram-3"></i> Linha do Tempo de Status</div>
+          <div id="m_status_timeline" class="tl-flow"></div>
+        </div>
+
+        <!-- 4. Prazo 21 dias úteis -->
+        <div class="drawer-section">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;">
+            <div class="section-mini-title" style="margin:0;"><i class="bi bi-stopwatch"></i> Prazo (21 Dias Úteis)</div>
+            <span id="m_sla_badge" class="status-pill">Aguardando</span>
+          </div>
+          <div style="display:flex;justify-content:space-between;align-items:baseline;margin-top:10px;gap:10px;flex-wrap:wrap;">
+            <div id="m_sla_big" class="sla-big-num tabular">— <small>/ 21 dias úteis</small></div>
+            <span id="m_sla_restante" style="font-size:0.78rem;font-weight:600;color:var(--muted);">—</span>
+          </div>
+          <div class="sla-track-lg"><div id="m_sla_fill" class="sla-fill"></div></div>
+          <div class="sla-ticks tabular"><span>0d</span><span>7d</span><span>14d</span><span>21d úteis</span></div>
+        </div>
+
+        <!-- 5. Pós-21 dias -->
+        <div id="m_pos21_box" class="pos21-box hidden">
+          <div class="section-mini-title" style="color:#b91c1c;"><i class="bi bi-exclamation-triangle-fill" style="color:#dc2626;"></i> Ações após 21 dias úteis</div>
+          <div class="toggle-card is-alert" style="margin-bottom:12px;">
+            <label class="switch-label" for="m_abriu_nip">
+              <input id="m_abriu_nip" type="checkbox" class="switch-input" />
+              <span class="switch-track alert-switch"></span>
+              <span class="switch-text">
+                <strong>Abriu NIP</strong>
+                <small>Sinalize abertura de NIP</small>
+              </span>
+            </label>
+            <div style="min-width:200px;flex:1;">
+              <label class="field-lbl" for="m_protocolo_nip" style="margin-bottom:4px;">Número de protocolo</label>
+              <input id="m_protocolo_nip" type="text" class="form-control tabular" placeholder="Ex.: 20260012345" />
+            </div>
+          </div>
+
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
+            <label class="field-lbl" style="margin:0;">Acompanhamento</label>
+            <button type="button" id="m_btn_add_acomp" class="btn-secondary"><i class="bi bi-plus-lg"></i> Adicionar</button>
+          </div>
+          <div id="m_acomp_lista" class="acomp-list"></div>
+        </div>
+
+        <!-- 6. BOTÃO REALIZADO (última coisa antes da confirmação de salvar) -->
+        <button type="button" id="m_btn_realizado" class="btn-realizado-toggle">
+          <i class="bi bi-x-circle"></i>
+          <span>Marcar como cirurgia realizada</span>
+        </button>
+      </div>
+
+      <!-- Apenas confirmação de salvar -->
+      <div class="drawer-footer">
+        <div class="drawer-footer-actions">
+          <button id="btn-delete-doc" class="btn-danger"><i class="bi bi-trash3"></i> Excluir</button>
+          <div style="display:flex;gap:8px;">
+            <button id="btn-cancel-modal" class="btn-secondary">Cancelar</button>
+            <button id="btn-save-edit" class="btn-primary"><i class="bi bi-check2"></i> Salvar alterações</button>
+          </div>
+        </div>
+        <p id="modal-status" class="status-msg"></p>
+      </div>
+    </div>
+  </div>
+
+  <script src="./menu.js"></script>
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+    import { getAuth, signInWithEmailAndPassword, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+    import { getFirestore, collection, query, where, getDocs, doc, updateDoc, deleteDoc } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+    import {
+      hojeISO,
+      hojeBR,
+      formatarDataBR,
+      avaliarPrazo21Uteis,
+      formatarMoedaBR,
+      normalizarStatus,
+      inferirRamoAutorizacao,
+      STATUS_META,
+      construirEstadoTimeline,
+      iniciaisNome,
+      escapeHtml
+    } from "./sla_cirurgias.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyAR6PMrVsxUKPepynewl1k1PfCbqOSmQI4",
+      authDomain: "cirurgias-eletivas.firebaseapp.com",
+      projectId: "cirurgias-eletivas",
+      storageBucket: "cirurgias-eletivas.firebasestorage.app",
+      messagingSenderId: "316732764787",
+      appId: "1:316732764787:web:8ac7d3b403ae7635367006"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const auth = getAuth(app);
+    const db = getFirestore(app);
+    const el = (id) => document.getElementById(id);
+
+    let registros = [];
+    let filtroStatusAtual = "";
+    let editandoId = null;
+    let modalStatus = "Em análise";
+    let modalRamo = null;
+    let modalRealizado = false;
+    let modalAcomp = [];
+
+    const STATUS_CHIPS = [
+      { value: "", label: "Todos" },
+      { value: "Em análise", label: "Em análise" },
+      { value: "Orçada", label: "Orçada" },
+      { value: "Autorizada", label: "Autorizada" },
+      { value: "Autorizada para outra empresa", label: "Outra empresa" },
+      { value: "Realizada", label: "Realizada" }
+    ];
+
+    async function fazerLogin() {
+      el("auth-status").textContent = "Autenticando...";
+      try {
+        await signInWithEmailAndPassword(auth, el("email").value.trim(), el("password").value);
+        sessionStorage.setItem("auth_ok", "1");
+      } catch (err) {
+        el("auth-status").textContent = "Erro: " + err.message;
+      }
+    }
+    el("btn-login").addEventListener("click", fazerLogin);
+    el("password").addEventListener("keydown", (e) => { if (e.key === "Enter") fazerLogin(); });
+    el("btn-logout")?.addEventListener("click", async () => { sessionStorage.removeItem("auth_ok"); await signOut(auth); });
+
+    onAuthStateChanged(auth, async (user) => {
+      document.documentElement.classList.remove("auth-booting");
+      if (user) {
+        sessionStorage.setItem("auth_ok", "1");
+        el("auth-screen").classList.add("hidden");
+        el("main-app").classList.remove("hidden");
+        if (el("user-email")) el("user-email").textContent = user.email;
+        if (el("user-uid")) el("user-uid").textContent = user.uid;
+        await carregar(user.uid);
+      } else {
+        sessionStorage.removeItem("auth_ok");
+        el("auth-screen").classList.remove("hidden");
+        el("main-app").classList.add("hidden");
+      }
+    });
+
+    async function carregar(uid) {
+      el("patients-list").innerHTML = `<div class="empty-state"><i class="bi bi-arrow-repeat spin"></i>Carregando pacientes...</div>`;
+      el("list-status").textContent = "";
+      try {
+        const snap = await getDocs(query(collection(db, "cirurgias_eletivas"), where("criadoPor", "==", uid)));
+        registros = snap.docs
+          .map((d) => ({ id: d.id, ...d.data() }))
+          .sort((a, b) => (b.criadoEm?.seconds || 0) - (a.criadoEm?.seconds || 0));
+        atualizarKpisEChips();
+        renderLista();
+      } catch (err) {
+        el("patients-list").innerHTML = "";
+        el("list-status").textContent = "Erro ao carregar: " + err.message;
+        el("list-status").className = "status-msg err";
+      }
+    }
+
+    function atualizarKpisEChips() {
+      let andamento = 0, alerta = 0, realizadas = 0, somaRealizadas = 0;
+      const contagem = {};
+
+      for (const r of registros) {
+        const st = normalizarStatus(r.status);
+        contagem[st] = (contagem[st] || 0) + 1;
+        const sla = avaliarPrazo21Uteis(r.emailRecebidoConfirmado ? r.dataConfirmacaoEmail : "");
+
+        if (st === "Realizada" || r.realizado) {
+          realizadas++;
+          const num = Number(r.valor);
+          if (Number.isFinite(num) && num > 0) somaRealizadas += num;
+        } else if (sla.completou21 || r.abriuNip) {
+          alerta++;
+        } else {
+          andamento++;
+        }
+      }
+
+      el("kpi-total").textContent = registros.length;
+      el("kpi-andamento").textContent = andamento;
+      el("kpi-alerta").textContent = alerta;
+      el("kpi-realizadas").textContent = realizadas;
+      el("kpi-valor-sub").textContent = somaRealizadas > 0
+        ? `Realizadas · ${formatarMoedaBR(somaRealizadas)}`
+        : "Cirurgias realizadas";
+
+      el("status-chips").innerHTML = STATUS_CHIPS.map((ch) => {
+        const qtd = ch.value === "" ? registros.length : (contagem[ch.value] || 0);
+        return `
+          <button type="button" class="chip-tab ${filtroStatusAtual === ch.value ? "active" : ""}" data-status="${escapeHtml(ch.value)}">
+            ${escapeHtml(ch.label)} <span class="chip-count tabular">${qtd}</span>
+          </button>
+        `;
+      }).join("");
+
+      el("status-chips").querySelectorAll(".chip-tab").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          filtroStatusAtual = btn.getAttribute("data-status");
+          atualizarKpisEChips();
+          renderLista();
+        });
+      });
+    }
+
+    function renderLista() {
+      const busca = el("search-input").value.trim().toLowerCase();
+      const slaFiltro = el("filter-sla").value;
+
+      const filtrados = registros.filter((r) => {
+        const d = r.dados || {};
+        const st = normalizarStatus(r.status);
+        const sla = avaliarPrazo21Uteis(r.emailRecebidoConfirmado ? r.dataConfirmacaoEmail : "");
+        if (filtroStatusAtual && st !== filtroStatusAtual) return false;
+        if (slaFiltro && sla.nivel !== slaFiltro) return false;
+        if (busca) {
+          const txt = [d.nome_paciente, d.cirurgiao, d.cirurgia, d.convenio, d.hospital, st, r.protocoloNip]
+            .filter(Boolean).join(" ").toLowerCase();
+          if (!txt.includes(busca)) return false;
+        }
+        return true;
+      });
+
+      el("total-count").textContent = filtrados.length;
+
+      if (!filtrados.length) {
+        el("patients-list").innerHTML = `
+          <div class="empty-state">
+            <i class="bi bi-inbox"></i>
+            <strong>Nenhum paciente encontrado</strong>
+            <div style="font-size:0.8rem;margin-top:4px;">Ajuste os filtros ou cadastre uma nova solicitação.</div>
+          </div>
+        `;
+        return;
+      }
+
+      el("patients-list").innerHTML = filtrados.map((r) => {
+        const d = r.dados || {};
+        const st = normalizarStatus(r.status);
+        const meta = STATUS_META[st] || STATUS_META["Em análise"];
+        const sla = avaliarPrazo21Uteis(r.emailRecebidoConfirmado ? r.dataConfirmacaoEmail : "");
+        const nome = d.nome_paciente || "Sem nome";
+        const avatarBg = st === "Realizada" ? "#dcfce7" : st === "Autorizada para outra empresa" ? "#ffedd5" : "#e6f6f3";
+        const avatarColor = st === "Realizada" ? "#15803d" : st === "Autorizada para outra empresa" ? "#c2410c" : "#0f766e";
+
+        return `
+          <div class="patient-row" style="--stripe:${meta.stripe}" data-id="${escapeHtml(r.id)}">
+            <div class="patient-main">
+              <div class="avatar" style="background:${avatarBg};color:${avatarColor};">${escapeHtml(iniciaisNome(nome))}</div>
+              <div class="cell-name" title="${escapeHtml(nome)}">${escapeHtml(nome)}</div>
+            </div>
+            <div class="cell-text" title="${escapeHtml(d.cirurgiao || "—")}">${escapeHtml(d.cirurgiao || "—")}</div>
+            <div class="cell-text" title="${escapeHtml(d.cirurgia || "—")}">${escapeHtml(d.cirurgia || "—")}</div>
+            <div>
+              <div class="sla-mini-top tabular">
+                <span style="color:${sla.ativo ? sla.ink : "#64748b"}">${sla.ativo ? `${sla.diasUteis} / 21d` : "Sem data"}</span>
+                <span style="color:#64748b;font-weight:600;">${escapeHtml(sla.ativo ? sla.label : "")}</span>
+              </div>
+              <div class="sla-track-sm"><div class="sla-fill" style="width:${sla.pct}%;background:${sla.cor};"></div></div>
+              ${r.abriuNip ? `<span class="nip-chip"><i class="bi bi-flag-fill"></i> NIP aberta</span>` : ""}
+            </div>
+            <div class="status-col">
+              <span class="status-pill" style="background:${meta.bg};color:${meta.color};border-color:${meta.border};">
+                ${escapeHtml(meta.curto)}
+              </span>
+              <span class="valor-mini tabular">${escapeHtml(formatarMoedaBR(r.valor))}</span>
+            </div>
+            <div style="text-align:right;">
+              <button type="button" class="btn-open" data-open="${escapeHtml(r.id)}">
+                <i class="bi bi-eye"></i> Ver
+              </button>
+            </div>
+          </div>
+        `;
+      }).join("");
+
+      el("patients-list").querySelectorAll(".patient-row").forEach((row) => {
+        row.addEventListener("click", () => abrirDrawer(row.getAttribute("data-id")));
+      });
+    }
+
+    function renderDrawerHeader() {
+      const nome = el("m_nome_paciente").value.trim() || "Paciente";
+      const meta = STATUS_META[modalStatus] || STATUS_META["Em análise"];
+      el("d-avatar").textContent = iniciaisNome(nome);
+      el("d-header-nome").textContent = nome;
+      el("d-header-sub").innerHTML = `<span class="status-pill" style="background:${meta.bg};color:${meta.color};border-color:${meta.border};">${escapeHtml(modalStatus)}</span>`;
+    }
+
+    function renderBotaoRealizadoModal() {
+      const btn = el("m_btn_realizado");
+      btn.classList.toggle("is-done", modalRealizado);
+      btn.innerHTML = modalRealizado
+        ? `<i class="bi bi-check-circle-fill"></i><span>Cirurgia realizada!</span>`
+        : `<i class="bi bi-x-circle"></i><span>Marcar como cirurgia realizada</span>`;
+    }
+
+    function renderModalTimeline() {
+      const st = construirEstadoTimeline(modalStatus, modalRamo);
+      const iconeEstado = (s) =>
+        s === "done" ? '<i class="bi bi-check-circle-fill"></i>'
+          : s === "active" ? '<i class="bi bi-record-circle-fill"></i>'
+          : s === "blocked" ? '<i class="bi bi-dash-circle"></i>'
+          : "";
+
+      const a1 = st.orcada !== "pending" ? "lit" : "";
+      const a2 = st.autorizada !== "pending" || st.outra_empresa !== "pending" ? "lit" : "";
+      const a3 = st.realizada === "active" ? "lit" : "";
+
+      el("m_status_timeline").innerHTML = `
+        <button type="button" class="tl-node state-${st.analise}" data-action="Em análise">
+          <div class="tl-meta"><span>1</span>${iconeEstado(st.analise)}</div>
+          <div class="tl-title">Em análise</div>
+        </button>
+        <div class="tl-arrow ${a1}"><i class="bi bi-chevron-right"></i></div>
+        <button type="button" class="tl-node state-${st.orcada}" data-action="Orçada">
+          <div class="tl-meta"><span>2</span>${iconeEstado(st.orcada)}</div>
+          <div class="tl-title">Orçada</div>
+        </button>
+        <div class="tl-arrow ${a2}"><i class="bi bi-chevron-right"></i></div>
+        <div class="tl-branch-box">
+          <button type="button" class="tl-node branch-auth state-${st.autorizada}" data-action="Autorizada">
+            <div class="tl-meta"><span>3A</span>${iconeEstado(st.autorizada)}</div>
+            <div class="tl-title">Autorizada</div>
+          </button>
+          <div class="tl-or">OU</div>
+          <button type="button" class="tl-node branch-other state-${st.outra_empresa}" data-action="Autorizada para outra empresa">
+            <div class="tl-meta"><span>3B</span>${iconeEstado(st.outra_empresa)}</div>
+            <div class="tl-title">Autorizada para outra empresa</div>
+          </button>
+        </div>
+        <div class="tl-arrow ${a3}"><i class="bi bi-chevron-right"></i></div>
+        <button type="button" class="tl-node step-realizada state-${st.realizada}" data-action="Realizada">
+          <div class="tl-meta"><span>4</span>${iconeEstado(st.realizada)}</div>
+          <div class="tl-title">Realizada</div>
+        </button>
+      `;
+
+      el("m_status_timeline").querySelectorAll("[data-action]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const acao = btn.getAttribute("data-action");
+          if (acao === "Em análise" || acao === "Orçada") {
+            modalStatus = acao;
+            modalRamo = null;
+            modalRealizado = false;
+          } else if (acao === "Autorizada") {
+            modalStatus = "Autorizada";
+            modalRamo = "propria";
+            modalRealizado = false;
+          } else if (acao === "Autorizada para outra empresa") {
+            modalStatus = "Autorizada para outra empresa";
+            modalRamo = "outra_empresa";
+            modalRealizado = false;
+          } else if (acao === "Realizada") {
+            modalStatus = "Realizada";
+            modalRamo = modalRamo || "propria";
+            modalRealizado = true;
+          }
+          renderModalTimeline();
+          renderBotaoRealizadoModal();
+          renderDrawerHeader();
+        });
+      });
+    }
+
+    function renderModalAcomp() {
+      const container = el("m_acomp_lista");
+      if (!modalAcomp.length) {
+        container.innerHTML = `<p style="font-size:0.76rem;color:var(--muted);padding:4px 2px;">Nenhum acompanhamento registrado ainda.</p>`;
+        return;
+      }
+      container.innerHTML = modalAcomp.map((a, i) => `
+        <div class="acomp-item">
+          <span class="acomp-date-badge tabular"><i class="bi bi-calendar3"></i> ${escapeHtml(formatarDataBR(a.data))}</span>
+          <input type="text" class="form-control m-acomp-txt" data-i="${i}" value="${escapeHtml(a.texto || "")}" placeholder="Escreva o acompanhamento..." />
+          <button type="button" class="acomp-del" data-del="${i}" title="Remover"><i class="bi bi-trash3"></i></button>
+        </div>
+      `).join("");
+
+      container.querySelectorAll(".m-acomp-txt").forEach((inp) => {
+        inp.addEventListener("input", () => {
+          modalAcomp[Number(inp.getAttribute("data-i"))].texto = inp.value;
+        });
+      });
+      container.querySelectorAll(".acomp-del").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          modalAcomp.splice(Number(btn.getAttribute("data-del")), 1);
+          renderModalAcomp();
+        });
+      });
+    }
+
+    function atualizarModalSla() {
+      const conf = el("m_check_email_recebido").checked;
+      el("m_confirm_card").classList.toggle("is-on", conf);
+      el("m_data_confirmacao_wrap").classList.toggle("hidden", !conf);
+
+      const refData = conf ? el("m_data_confirmacao_email").value : "";
+      const sla = avaliarPrazo21Uteis(refData);
+
+      el("m_sla_badge").textContent = sla.label;
+      el("m_sla_badge").style.background = sla.softBg;
+      el("m_sla_badge").style.color = sla.ink;
+      el("m_sla_big").innerHTML = sla.ativo
+        ? `<span style="color:${sla.cor}">${sla.diasUteis}</span> <small>/ 21 dias úteis</small>`
+        : `— <small>/ 21 dias úteis</small>`;
+      el("m_sla_fill").style.width = `${sla.pct}%`;
+      el("m_sla_fill").style.background = sla.cor;
+      el("m_sla_restante").textContent = refData
+        ? `${sla.detalheRestante} · desde ${formatarDataBR(refData)}`
+        : sla.detalheRestante;
+
+      el("m_pos21_box").classList.toggle("hidden", !sla.completou21);
+    }
+
+    function abrirDrawer(id) {
+      const r = registros.find((x) => x.id === id);
+      if (!r) return;
+      editandoId = id;
+      const d = r.dados || {};
+
+      el("m_nome_paciente").value = d.nome_paciente || "";
+      el("m_cirurgiao").value = d.cirurgiao || "";
+      el("m_convenio").value = d.convenio || "";
+      el("m_hospital").value = d.hospital || "";
+      el("m_cirurgia").value = d.cirurgia || "";
+      el("m_data_envio_email").value = d.data_envio_email || "";
+      el("m_valor").value = r.valor ?? "";
+      el("m_check_email_recebido").checked = Boolean(r.emailRecebidoConfirmado);
+      el("m_data_confirmacao_email").value = r.dataConfirmacaoEmail || "";
+      el("m_abriu_nip").checked = Boolean(r.abriuNip);
+      el("m_protocolo_nip").value = r.protocoloNip || "";
+
+      modalStatus = normalizarStatus(r.status);
+      modalRealizado = Boolean(r.realizado || modalStatus === "Realizada");
+      if (modalRealizado) modalStatus = "Realizada";
+      modalRamo = inferirRamoAutorizacao(modalStatus, r.ramoAutorizacao);
+      modalAcomp = Array.isArray(r.acompanhamentos)
+        ? r.acompanhamentos.map((x) => ({ data: formatarDataBR(x.data), texto: x.texto || "" }))
+        : [];
+
+      el("modal-status").textContent = "";
+      el("modal-status").className = "status-msg";
+
+      renderDrawerHeader();
+      renderModalTimeline();
+      renderBotaoRealizadoModal();
+      renderModalAcomp();
+      atualizarModalSla();
+
+      el("edit-drawer").classList.add("open");
+      document.body.style.overflow = "hidden";
+    }
+
+    function fecharDrawer() {
+      el("edit-drawer").classList.remove("open");
+      document.body.style.overflow = "";
+      editandoId = null;
+    }
+
+    el("m_nome_paciente").addEventListener("input", renderDrawerHeader);
+    el("m_check_email_recebido").addEventListener("change", () => {
+      if (el("m_check_email_recebido").checked && !el("m_data_confirmacao_email").value) {
+        el("m_data_confirmacao_email").value = hojeISO();
+      }
+      atualizarModalSla();
+    });
+    el("m_data_confirmacao_email").addEventListener("change", atualizarModalSla);
+
+    el("m_btn_realizado").addEventListener("click", () => {
+      modalRealizado = !modalRealizado;
+      if (modalRealizado) {
+        modalStatus = "Realizada";
+        modalRamo = modalRamo || "propria";
+      } else {
+        modalStatus = modalRamo === "outra_empresa" ? "Autorizada para outra empresa" : "Autorizada";
+      }
+      renderModalTimeline();
+      renderBotaoRealizadoModal();
+      renderDrawerHeader();
+    });
+
+    el("m_btn_add_acomp").addEventListener("click", () => {
+      modalAcomp.push({ data: hojeBR(), texto: "" });
+      renderModalAcomp();
+      const inputs = el("m_acomp_lista").querySelectorAll(".m-acomp-txt");
+      inputs[inputs.length - 1]?.focus();
+    });
+
+    el("btn-close-modal").addEventListener("click", fecharDrawer);
+    el("btn-cancel-modal").addEventListener("click", fecharDrawer);
+    el("edit-drawer").addEventListener("click", (e) => {
+      if (e.target === el("edit-drawer")) fecharDrawer();
+    });
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape" && el("edit-drawer").classList.contains("open")) fecharDrawer();
+    });
+
+    el("btn-save-edit").addEventListener("click", async () => {
+      if (!editandoId) return;
+      const btn = el("btn-save-edit");
+      btn.disabled = true;
+      btn.innerHTML = `<i class="bi bi-arrow-repeat spin"></i> Salvando...`;
+      el("modal-status").textContent = "";
+      try {
+        const conf = el("m_check_email_recebido").checked;
+        const dataConfirmacaoEmail = conf ? el("m_data_confirmacao_email").value : "";
+        const sla = avaliarPrazo21Uteis(dataConfirmacaoEmail);
+        const statusFinal = modalRealizado ? "Realizada" : modalStatus;
+
+        const dados = {
+          nome_paciente: el("m_nome_paciente").value.trim(),
+          cirurgiao: el("m_cirurgiao").value.trim(),
+          convenio: el("m_convenio").value.trim(),
+          hospital: el("m_hospital").value.trim(),
+          cirurgia: el("m_cirurgia").value.trim(),
+          data_envio_email: el("m_data_envio_email").value
+        };
+
+        const payload = {
+          dados,
+          valor: el("m_valor").value === "" ? null : Number(el("m_valor").value),
+          emailRecebidoConfirmado: conf,
+          dataConfirmacaoEmail,
+          realizado: modalRealizado,
+          status: statusFinal,
+          ramoAutorizacao: modalRamo,
+          diasUteisDecorridos: sla.diasUteis,
+          completou21DiasUteis: sla.completou21,
+          abriuNip: sla.completou21 ? el("m_abriu_nip").checked : false,
+          protocoloNip: sla.completou21 ? el("m_protocolo_nip").value.trim() : "",
+          acompanhamentos: sla.completou21
+            ? modalAcomp
+                .filter((a) => (a.texto || "").trim() !== "")
+                .map((a) => ({ data: formatarDataBR(a.data), texto: a.texto.trim() }))
+            : []
+        };
+
+        await updateDoc(doc(db, "cirurgias_eletivas", editandoId), payload);
+        registros = registros.map((r) => (r.id === editandoId ? { ...r, ...payload } : r));
+        atualizarKpisEChips();
+        renderLista();
+        el("modal-status").textContent = "Alterações salvas com sucesso!";
+        el("modal-status").className = "status-msg ok";
+        setTimeout(() => fecharDrawer(), 450);
+      } catch (err) {
+        el("modal-status").textContent = "Erro ao salvar: " + err.message;
+        el("modal-status").className = "status-msg err";
+      } finally {
+        btn.disabled = false;
+        btn.innerHTML = `<i class="bi bi-check2"></i> Salvar alterações`;
+      }
+    });
+
+    el("btn-delete-doc").addEventListener("click", async () => {
+      if (!editandoId || !confirm("Excluir este registro permanentemente do Firestore?")) return;
+      try {
+        await deleteDoc(doc(db, "cirurgias_eletivas", editandoId));
+        registros = registros.filter((r) => r.id !== editandoId);
+        atualizarKpisEChips();
+        renderLista();
+        fecharDrawer();
+      } catch (err) {
+        el("modal-status").textContent = "Erro ao excluir: " + err.message;
+        el("modal-status").className = "status-msg err";
+      }
+    });
+
+    el("search-input").addEventListener("input", renderLista);
+    el("filter-sla").addEventListener("change", renderLista);
+    el("btn-refresh").addEventListener("click", () => auth.currentUser && carregar(auth.currentUser.uid));
+  </script>
+</body>
+</html>
