@@ -183,12 +183,6 @@
       transition: all 0.15s ease;
     }
     .btn-secondary:hover { background: #f8fafc; border-color: rgba(15, 23, 42, 0.22); }
-    .btn-ghost {
-      background: transparent; border: none; color: var(--muted); font-weight: 600;
-      font-size: 0.82rem; cursor: pointer; padding: 8px 10px; border-radius: 8px;
-      display: inline-flex; align-items: center; gap: 6px;
-    }
-    .btn-ghost:hover { background: #f1f5f9; color: var(--ink); }
 
     /* Dropzone */
     .upload-zone {
@@ -273,50 +267,37 @@
     .tl-meta { display: flex; align-items: center; justify-content: space-between; font-size: 0.67rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em; color: var(--muted); }
     .tl-title { font-size: 0.8rem; font-weight: 700; line-height: 1.25; }
 
-    .tl-node.state-done {
-      background: #f0fdfa; border-color: #5eead4; color: #0f766e;
-    }
+    .tl-node.state-done { background: #f0fdfa; border-color: #5eead4; color: #0f766e; }
     .tl-node.state-done .tl-meta { color: #0f766e; }
-
     .tl-node.state-active {
       background: linear-gradient(135deg, #0f766e, #0d9488);
       border-color: #0f766e; color: #fff;
       box-shadow: 0 8px 18px -10px rgba(15, 118, 110, 0.75);
     }
     .tl-node.state-active .tl-meta { color: #ccfbf1; }
-
     .tl-node.branch-other.state-active {
       background: linear-gradient(135deg, #ea580c, #f97316);
       border-color: #ea580c; color: #fff;
       box-shadow: 0 8px 18px -10px rgba(234, 88, 12, 0.7);
     }
     .tl-node.branch-other.state-active .tl-meta { color: #ffedd5; }
-    .tl-node.branch-other.state-done {
-      background: #fff7ed; border-color: #fdba74; color: #c2410c;
-    }
+    .tl-node.branch-other.state-done { background: #fff7ed; border-color: #fdba74; color: #c2410c; }
     .tl-node.branch-other.state-done .tl-meta { color: #c2410c; }
-
     .tl-node.branch-auth.state-active {
       background: linear-gradient(135deg, #0284c7, #0ea5e9);
       border-color: #0284c7; color: #fff;
       box-shadow: 0 8px 18px -10px rgba(2, 132, 199, 0.7);
     }
     .tl-node.branch-auth.state-active .tl-meta { color: #e0f2fe; }
-    .tl-node.branch-auth.state-done {
-      background: #f0f9ff; border-color: #7dd3fc; color: #0369a1;
-    }
+    .tl-node.branch-auth.state-done { background: #f0f9ff; border-color: #7dd3fc; color: #0369a1; }
     .tl-node.branch-auth.state-done .tl-meta { color: #0369a1; }
-
     .tl-node.step-realizada.state-active {
       background: linear-gradient(135deg, #16a34a, #22c55e);
       border-color: #16a34a; color: #fff;
       box-shadow: 0 8px 18px -10px rgba(22, 163, 74, 0.7);
     }
     .tl-node.step-realizada.state-active .tl-meta { color: #dcfce7; }
-
-    .tl-node.state-blocked {
-      opacity: 0.42; background: #f8fafc; border-style: dashed; border-color: #cbd5e1; color: #64748b;
-    }
+    .tl-node.state-blocked { opacity: 0.42; background: #f8fafc; border-style: dashed; border-color: #cbd5e1; color: #64748b; }
     .tl-node.state-blocked:hover { opacity: 0.9; }
 
     .tl-branch-box {
@@ -367,33 +348,21 @@
     }
     .acomp-del:hover { background: #fee2e2; color: #dc2626; }
 
-    /* BOTÃO REALIZADO (vermelho -> verde "Cirurgia realizada!") */
+    /* BOTÃO REALIZADO */
     .btn-realizado-toggle {
-      width: 100%;
-      padding: 16px 20px;
-      border-radius: 14px;
-      border: none;
-      cursor: pointer;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      gap: 10px;
-      font-size: 1rem;
-      font-weight: 800;
-      letter-spacing: -0.01em;
-      color: #fff;
+      width: 100%; padding: 16px 20px; border-radius: 14px; border: none; cursor: pointer;
+      display: flex; align-items: center; justify-content: center; gap: 10px;
+      font-size: 1rem; font-weight: 800; letter-spacing: -0.01em; color: #fff;
       background: linear-gradient(135deg, #dc2626, #ef4444);
       box-shadow: 0 10px 24px -10px rgba(220, 38, 38, 0.7);
       transition: background 0.22s ease, transform 0.14s ease, box-shadow 0.22s ease;
       margin-top: 6px;
     }
     .btn-realizado-toggle:hover { transform: translateY(-1px); box-shadow: 0 14px 28px -10px rgba(220, 38, 38, 0.8); }
-    .btn-realizado-toggle:active { transform: scale(0.99); }
     .btn-realizado-toggle.is-done {
       background: linear-gradient(135deg, #15803d, #22c55e);
       box-shadow: 0 10px 24px -10px rgba(22, 163, 74, 0.72);
     }
-    .btn-realizado-toggle.is-done:hover { box-shadow: 0 14px 28px -10px rgba(22, 163, 74, 0.82); }
 
     .save-bar { margin-top: 14px; }
     .status-text { font-size: 0.83rem; font-weight: 600; margin-top: 10px; min-height: 18px; }
@@ -478,7 +447,6 @@
 
       <!-- Revisão / Formulário -->
       <section class="card hidden" id="review-card">
-        <!-- 1. Dados Clínicos -->
         <div class="section-card">
           <div class="section-head">
             <div class="section-title">
@@ -514,7 +482,6 @@
           </div>
         </div>
 
-        <!-- 2. E-mail & Valor -->
         <div class="section-card">
           <div class="section-head">
             <div class="section-title">
@@ -553,7 +520,6 @@
           </div>
         </div>
 
-        <!-- 3. Linha do tempo bifurcada -->
         <div class="section-card">
           <div class="section-head">
             <div class="section-title">
@@ -567,7 +533,6 @@
           <div id="status-timeline" class="tl-flow"></div>
         </div>
 
-        <!-- 4. Controle de Prazo 21 dias úteis -->
         <div class="section-card">
           <div class="section-head" style="margin-bottom:10px;">
             <div class="section-title">
@@ -594,7 +559,6 @@
           </div>
         </div>
 
-        <!-- 5. Pós-21 dias úteis -->
         <div id="pos21-box" class="pos21-box hidden">
           <div class="section-head">
             <div class="section-title">
@@ -630,13 +594,11 @@
           <div id="acompanhamento-lista" class="acomp-list"></div>
         </div>
 
-        <!-- 6. BOTÃO REALIZADO (último item antes de salvar) -->
         <button type="button" id="btn-realizado" class="btn-realizado-toggle">
           <i class="bi bi-circle"></i>
           <span>Marcar como cirurgia realizada</span>
         </button>
 
-        <!-- Apenas confirmação de salvar abaixo -->
         <div class="save-bar">
           <button id="btn-save-firestore" class="btn-primary btn-full">
             <i class="bi bi-cloud-check-fill"></i> Confirmar e Salvar no Firestore
@@ -670,7 +632,7 @@
       appId: "1:316732764787:web:8ac7d3b403ae7635367006"
     };
 
-    const STORAGE_KEY = "gemini_api_key_fase1";
+    const GEMINI_PROXY_URL = "https://cirurgias-gemini-proxy.david-nibberingr.workers.dev";
     const MODELO_IA = "gemini-3.5-flash-lite";
     const app = initializeApp(firebaseConfig);
     const auth = getAuth(app);
@@ -679,7 +641,7 @@
 
     let arquivoAtual = null;
     let statusAtual = "Em análise";
-    let ramoAutorizacao = null; // "propria" | "outra_empresa" | null
+    let ramoAutorizacao = null;
     let realizadoAtual = false;
     let acompanhamentos = [];
 
@@ -708,16 +670,12 @@
           <div class="tl-meta"><span>Etapa 1</span>${iconeEstado(st.analise)}</div>
           <div class="tl-title">Em análise</div>
         </button>
-
         <div class="tl-arrow ${arrow1}"><i class="bi bi-chevron-right"></i></div>
-
         <button type="button" class="tl-node state-${st.orcada}" data-action="Orçada">
           <div class="tl-meta"><span>Etapa 2</span>${iconeEstado(st.orcada)}</div>
           <div class="tl-title">Orçada</div>
         </button>
-
         <div class="tl-arrow ${arrow2}"><i class="bi bi-chevron-right"></i></div>
-
         <div class="tl-branch-box">
           <button type="button" class="tl-node branch-auth state-${st.autorizada}" data-action="Autorizada">
             <div class="tl-meta"><span>Etapa 3A</span>${iconeEstado(st.autorizada)}</div>
@@ -729,9 +687,7 @@
             <div class="tl-title">Autorizada para outra empresa</div>
           </button>
         </div>
-
         <div class="tl-arrow ${arrow3}"><i class="bi bi-chevron-right"></i></div>
-
         <button type="button" class="tl-node step-realizada state-${st.realizada}" data-action="Realizada">
           <div class="tl-meta"><span>Etapa 4</span>${iconeEstado(st.realizada)}</div>
           <div class="tl-title">Realizada</div>
@@ -822,7 +778,6 @@
       }
       atualizarPrazoEPos21();
     });
-
     el("data_confirmacao_email").addEventListener("change", atualizarPrazoEPos21);
 
     el("btn-realizado").addEventListener("click", () => {
@@ -844,7 +799,6 @@
       inputs[inputs.length - 1]?.focus();
     });
 
-    // Dropzone com drag-and-drop
     const dropzone = el("upload-dropzone");
     const fileInput = el("doc-file");
 
@@ -920,7 +874,6 @@
       el("extract-status").className = "status-text info";
     });
 
-    // Auth
     async function fazerLogin() {
       el("auth-status").textContent = "Autenticando...";
       try {
@@ -970,8 +923,10 @@
     }
 
     async function extrairDadosComIA(file) {
-      const apiKey = (localStorage.getItem(STORAGE_KEY) || "").trim();
-      if (!apiKey) throw new Error("Configure sua API Key do Gemini em Configurações primeiro.");
+      const user = auth.currentUser;
+      if (!user) throw new Error("Faça login para usar a leitura automática por IA.");
+
+      const idToken = await user.getIdToken();
 
       const schema = {
         type: "OBJECT",
@@ -994,11 +949,19 @@
         parts.push({ inline_data: { mime_type: file.type || "application/octet-stream", data: await fileToBase64(file) } });
       }
 
-      const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${MODELO_IA}:generateContent?key=${encodeURIComponent(apiKey)}`, {
+      const res = await fetch(GEMINI_PROXY_URL, {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ contents: [{ parts }], generationConfig: { responseMimeType: "application/json", responseSchema: schema } })
+        headers: {
+          "Content-Type": "application/json",
+          "Authorization": `Bearer ${idToken}`
+        },
+        body: JSON.stringify({
+          model: MODELO_IA,
+          contents: [{ parts }],
+          generationConfig: { responseMimeType: "application/json", responseSchema: schema }
+        })
       });
+
       if (!res.ok) throw new Error(`Falha na IA (${res.status}): ${await res.text()}`);
       const data = await res.json();
       return JSON.parse(data.candidates?.[0]?.content?.parts?.[0]?.text || "{}");

@@ -133,13 +133,12 @@
       font-size: 0.72rem; font-weight: 700; border: 1px solid transparent; white-space: nowrap;
     }
     .status-badge.ok { background: #dcfce7; color: #166534; border-color: #bbf7d0; }
-    .status-badge.pending { background: #fef3c7; color: #92400e; border-color: #fde68a; }
 
     /* Callout informativo */
     .info-box {
       display: flex; align-items: flex-start; gap: 10px; padding: 12px 14px; border-radius: 12px;
       background: var(--bg-subtle); border: 1px solid var(--border); color: var(--ink-2);
-      font-size: 0.81rem; margin-bottom: 18px;
+      font-size: 0.81rem;
     }
     .info-box i { color: var(--primary); font-size: 0.98rem; margin-top: 1px; flex-shrink: 0; }
     .info-box code {
@@ -156,18 +155,7 @@
     .form-control:hover { border-color: rgba(15, 23, 42, 0.25); }
     .form-control:focus { outline: none; border-color: var(--primary); box-shadow: 0 0 0 3px var(--primary-ring); }
 
-    .input-action-wrap { position: relative; }
-    .input-action-wrap .form-control { padding-right: 46px; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; letter-spacing: 0.02em; }
-    .btn-eye {
-      position: absolute; right: 6px; top: 50%; transform: translateY(-50%);
-      width: 34px; height: 34px; border-radius: 8px; border: none; background: transparent;
-      color: var(--muted); cursor: pointer; display: grid; place-items: center; font-size: 1rem;
-      transition: all 0.14s ease;
-    }
-    .btn-eye:hover { background: #f1f5f9; color: var(--ink); }
-
     /* Botões */
-    .actions-row { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 14px; }
     .btn-primary {
       padding: 11px 18px; border: none; border-radius: 11px; color: #fff;
       background: linear-gradient(135deg, #0f766e, #0d9488);
@@ -185,13 +173,6 @@
       transition: all 0.15s ease;
     }
     .btn-secondary:hover { background: #f8fafc; border-color: rgba(15, 23, 42, 0.22); }
-    .btn-danger {
-      padding: 10px 15px; border-radius: 11px; border: 1px solid #fecaca;
-      background: #fef2f2; color: #b91c1c; font-weight: 700; font-size: 0.84rem;
-      cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 7px;
-      transition: all 0.15s ease;
-    }
-    .btn-danger:hover { background: #fee2e2; }
 
     /* Grid de conta */
     .account-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; }
@@ -203,9 +184,7 @@
     .meta-value { font-size: 0.84rem; font-weight: 600; color: var(--ink); word-break: break-all; }
 
     .status-text { font-size: 0.82rem; font-weight: 600; margin-top: 10px; min-height: 18px; }
-    .status-text.ok { color: #15803d; }
     .status-text.err { color: #dc2626; }
-    .status-text.info { color: var(--primary); }
 
     @media (max-width: 920px) {
       body { flex-direction: column; }
@@ -214,7 +193,6 @@
     }
     @media (max-width: 640px) {
       .account-grid { grid-template-columns: 1fr; }
-      .actions-row .btn-primary, .actions-row .btn-danger { width: 100%; }
     }
   </style>
 </head>
@@ -223,7 +201,7 @@
     <div class="auth-card">
       <div class="auth-logo"><i class="bi bi-gear-fill"></i></div>
       <h2>Configurações</h2>
-      <p>Entre para gerenciar a chave local do Gemini</p>
+      <p>Entre para consultar sua sessão e preferências do sistema</p>
       <div style="text-align:left;margin-bottom:12px;">
         <label class="field-lbl" for="email">E-mail</label>
         <input id="email" type="email" class="form-control" placeholder="voce@clinica.com.br" autocomplete="email" />
@@ -244,49 +222,30 @@
       <header class="page-header">
         <span class="eyebrow"><i class="bi bi-sliders"></i> Preferências do Sistema</span>
         <h1>Configurações</h1>
-        <p>Gerencie a chave local da API do Gemini usada na leitura automática de solicitações e consulte os dados da sua sessão.</p>
+        <p>A leitura automática de solicitações por IA é centralizada no servidor e consulte aqui os dados da sua sessão.</p>
       </header>
 
-      <!-- Card API Key -->
+      <!-- Card IA Centralizada -->
       <section class="card">
         <div class="section-head">
           <div class="section-title">
-            <div class="section-icon"><i class="bi bi-key-fill"></i></div>
+            <div class="section-icon"><i class="bi bi-shield-check"></i></div>
             <div>
               <h3>API Key do Google AI Studio (Gemini)</h3>
-              <span>Armazenamento local por navegador (Fase 1)</span>
+              <span>Gerenciada via Cloudflare Worker (Fase 2)</span>
             </div>
           </div>
-          <span id="key-state-badge" class="status-badge pending">
-            <i class="bi bi-exclamation-circle"></i> Não configurada
+          <span class="status-badge ok">
+            <i class="bi bi-check-circle-fill"></i> Centralizada no servidor
           </span>
         </div>
 
         <div class="info-box">
           <i class="bi bi-shield-lock-fill"></i>
           <div>
-            A chave fica salva apenas no <code>localStorage</code> deste navegador e não vai para o repositório no GitHub.
-            Ao liberar o painel para outros usuários (Fase 2), o ideal é mover a chamada da IA para um backend/proxy seguro.
+            Nenhuma chave de API fica salva no <code>localStorage</code> deste navegador. Contas autenticadas no Firebase já utilizam o proxy seguro automaticamente.
           </div>
         </div>
-
-        <label class="field-lbl" for="gemini-key">Chave de API (Gemini)</label>
-        <div class="input-action-wrap">
-          <input id="gemini-key" type="password" class="form-control" placeholder="AIzaSy..." autocomplete="off" spellcheck="false" />
-          <button type="button" id="btn-toggle-key" class="btn-eye" title="Mostrar ou ocultar chave" aria-label="Mostrar ou ocultar chave">
-            <i class="bi bi-eye"></i>
-          </button>
-        </div>
-
-        <div class="actions-row">
-          <button id="btn-save-key" class="btn-primary" style="flex:1;min-width:220px;">
-            <i class="bi bi-check2-circle"></i> Salvar chave neste navegador
-          </button>
-          <button id="btn-clear-key" class="btn-danger">
-            <i class="bi bi-trash3"></i> Limpar
-          </button>
-        </div>
-        <p id="key-status" class="status-text"></p>
       </section>
 
       <!-- Card Sessão Atual -->
@@ -332,21 +291,9 @@
       appId: "1:316732764787:web:8ac7d3b403ae7635367006"
     };
 
-    const STORAGE_KEY = "gemini_api_key_fase1";
     const app = initializeApp(firebaseConfig);
     const auth = getAuth(app);
     const el = (id) => document.getElementById(id);
-
-    function atualizarBadgeChave(valor) {
-      const badge = el("key-state-badge");
-      if (valor && valor.trim()) {
-        badge.className = "status-badge ok";
-        badge.innerHTML = `<i class="bi bi-check-circle-fill"></i> Configurada`;
-      } else {
-        badge.className = "status-badge pending";
-        badge.innerHTML = `<i class="bi bi-exclamation-circle"></i> Não configurada`;
-      }
-    }
 
     async function fazerLogin() {
       el("auth-status").textContent = "Autenticando...";
@@ -378,58 +325,11 @@
         if (el("user-uid")) el("user-uid").textContent = user.uid;
         el("account-email").textContent = user.email || "—";
         el("account-uid").textContent = user.uid || "—";
-
-        const saved = localStorage.getItem(STORAGE_KEY) || "";
-        el("gemini-key").value = saved;
-        atualizarBadgeChave(saved);
-        if (saved) {
-          el("key-status").textContent = "Chave carregada deste navegador.";
-          el("key-status").className = "status-text ok";
-        } else {
-          el("key-status").textContent = "";
-          el("key-status").className = "status-text";
-        }
       } else {
         sessionStorage.removeItem("auth_ok");
         el("auth-screen").classList.remove("hidden");
         el("main-app").classList.add("hidden");
       }
-    });
-
-    el("btn-toggle-key").addEventListener("click", () => {
-      const inp = el("gemini-key");
-      const mostrando = inp.type === "text";
-      inp.type = mostrando ? "password" : "text";
-      el("btn-toggle-key").innerHTML = mostrando
-        ? `<i class="bi bi-eye"></i>`
-        : `<i class="bi bi-eye-slash"></i>`;
-    });
-
-    function salvarChave() {
-      const k = el("gemini-key").value.trim();
-      if (!k) {
-        el("key-status").textContent = "Informe uma chave válida.";
-        el("key-status").className = "status-text err";
-        atualizarBadgeChave("");
-        return;
-      }
-      localStorage.setItem(STORAGE_KEY, k);
-      atualizarBadgeChave(k);
-      el("key-status").textContent = "Chave salva com sucesso neste navegador!";
-      el("key-status").className = "status-text ok";
-    }
-
-    el("btn-save-key").addEventListener("click", salvarChave);
-    el("gemini-key").addEventListener("keydown", (e) => { if (e.key === "Enter") salvarChave(); });
-
-    el("btn-clear-key").addEventListener("click", () => {
-      localStorage.removeItem(STORAGE_KEY);
-      el("gemini-key").value = "";
-      el("gemini-key").type = "password";
-      el("btn-toggle-key").innerHTML = `<i class="bi bi-eye"></i>`;
-      atualizarBadgeChave("");
-      el("key-status").textContent = "Chave removida deste navegador.";
-      el("key-status").className = "status-text info";
     });
   </script>
 </body>
